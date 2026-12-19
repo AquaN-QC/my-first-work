@@ -1,6 +1,7 @@
 // === 常量与存储键 ===
 const STORAGE_KEY = 'pomodoro_tasks';
 const ACTIVE_TASK_KEY = 'pomodoro_active_task_id';
+const THEME_KEY = 'pomodoro_theme';
 
 // === DOM 元素 ===
 const timerEl = document.getElementById('timer');
@@ -8,6 +9,7 @@ const focusStatusEl = document.getElementById('focusStatus');
 const toggleBtn = document.getElementById('toggleBtn');
 const resetBtn = document.getElementById('resetBtn');
 const toastEl = document.getElementById('toast');
+const themeToggleBtn = document.getElementById('themeToggle');
 const durationBtns = document.querySelectorAll('.duration-btn'); // 临时测试选项
 
 const todoForm = document.getElementById('todoForm');
@@ -25,6 +27,56 @@ let audioCtx = null;
 
 let tasks = loadTasks();
 let activeTaskId = loadActiveTaskId();
+let currentTheme = loadTheme();
+
+// === 深色模式切换与持久化 ===
+function loadTheme() {
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === 'dark' || saved === 'light') return saved;
+  } catch {
+    // 忽略存储受限时的异常
+  }
+
+  try {
+    if (
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches
+    ) {
+      return 'dark';
+    }
+  } catch {
+    // 忽略 matchMedia 异常
+  }
+  return 'light';
+}
+
+function saveTheme(theme) {
+  try {
+    localStorage.setItem(THEME_KEY, theme);
+  } catch {
+    // 忽略存储受限时的异常
+  }
+}
+
+function applyTheme(theme) {
+  currentTheme = theme === 'dark' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', currentTheme);
+
+  if (themeToggleBtn) {
+    const isDark = currentTheme === 'dark';
+    themeToggleBtn.textContent = isDark ? '☀️ 浅色模式' : '🌙 深色模式';
+    themeToggleBtn.setAttribute('aria-pressed', String(isDark));
+  }
+}
+
+if (themeToggleBtn) {
+  themeToggleBtn.addEventListener('click', () => {
+    const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    applyTheme(nextTheme);
+    saveTheme(nextTheme);
+  });
+}
 
 // === 提示音（Web Audio API） ===
 function ensureAudioContext() {
@@ -375,5 +427,6 @@ todoForm.addEventListener('submit', (event) => {
 });
 
 // 初始化界面
+applyTheme(currentTheme);
 updateDisplay();
 renderTasks();
