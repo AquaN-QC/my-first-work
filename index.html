@@ -7,9 +7,19 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
   <div class="container">
     <main class="card">
       <h1>我的第一个番茄钟</h1>
+
+      <!-- 临时测试选项：测通后可直接删除 -->
+      <div class="duration-switch" role="group" aria-label="倒计时时长选择">
+        <button type="button" class="duration-btn active" data-seconds="1500">25 分钟</button>
+        <button type="button" class="duration-btn" data-seconds="5">测试 5 秒</button>
+      </div>
+
+      <p class="focus-status" id="focusStatus">未选择专注任务（点击下方任务即可专注）</p>
       <div class="timer" id="timer">25:00</div>
       <div class="actions">
         <button type="button" class="btn-primary" id="toggleBtn">开始</button>
