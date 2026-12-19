@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>我的第一个番茄钟</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      background-color: #fafafa;
+      color: #333;
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .timer {
+      font-size: 5rem;
+      font-weight: bold;
+      margin-bottom: 2rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    button {
+      font-size: 1.25rem;
+      padding: 0.75rem 2.5rem;
+      border: none;
+      border-radius: 8px;
+      background-color: #e74c3c;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #d62c1a;
+    }
+  </style>
+</head>
+<body>
+  <h1>我的第一个番茄钟</h1>
+  <div class="timer" id="timer">25:00</div>
+  <button type="button" id="toggleBtn">开始</button>
+
+  <script>
+    const timerEl = document.getElementById('timer');
+    const toggleBtn = document.getElementById('toggleBtn');
+
+    let remainingSeconds = 25 * 60;
+    let timerId = null;
+
+    function updateDisplay() {
+      const minutes = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
+      const seconds = String(remainingSeconds % 60).padStart(2, '0');
+      timerEl.textContent = `${minutes}:${seconds}`;
+    }
+
+    toggleBtn.addEventListener('click', () => {
+      if (timerId !== null) {
+        clearInterval(timerId);
+        timerId = null;
+        toggleBtn.textContent = '开始';
+        return;
+      }
+
+      if (remainingSeconds <= 0) {
+        remainingSeconds = 25 * 60;
+        updateDisplay();
+      }
+
+      toggleBtn.textContent = '暂停';
+      timerId = setInterval(() => {
+        remainingSeconds -= 1;
+        updateDisplay();
+
+        if (remainingSeconds <= 0) {
+          clearInterval(timerId);
+          timerId = null;
+          toggleBtn.textContent = '开始';
+        }
+      }, 1000);
+    });
+  </script>
+</body>
+</html>
